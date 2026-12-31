@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"time"
@@ -61,5 +62,40 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("POSTGRES_DB is required")
 	}
 	cfg.Postgres.Database = dbName
+	err = cfg.validate()
+	if err != nil {
+		return nil, fmt.Errorf("failed to validate config: %w", err)
+	}
 	return &cfg, nil
+}
+
+func (c *Config) validate() error {
+	if c.Env == "" {
+		return errors.New("env is required")
+	}
+	if c.HTTPServer.Address == "" {
+		return errors.New("http_server address is required")
+	}
+	if c.HTTPServer.ReadTimeout <= 0 {
+		return errors.New("http_server read timeout is required")
+	}
+	if c.HTTPServer.WriteTimeout <= 0 {
+		return errors.New("http_server write timeout is required")
+	}
+	if c.HTTPServer.IdleTimeout <= 0 {
+		return errors.New("http_server idle timeout is required")
+	}
+	if c.Postgres.Host == "" {
+		return errors.New("postgres host is required")
+	}
+	if c.Postgres.Port <= 0 {
+		return errors.New("postgres port is required")
+	}
+	if c.Postgres.MaxConns <= 0 {
+		return errors.New("postgres max connections is required")
+	}
+	if c.Postgres.ConnectTimeout <= 0 {
+		return errors.New("postgres connect timeout is required")
+	}
+	return nil
 }

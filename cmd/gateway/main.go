@@ -3,13 +3,28 @@ package main
 import (
 	"log"
 	"net/http"
+
+	"github.com/solitudoo/ai-gateway/internal/config"
 )
 
 func main() {
+	cfg, err := config.Load("config/config.yaml")
+	if err != nil {
+		log.Fatal(err)
+
+	}
 	mux := http.NewServeMux()
 
+	srv := &http.Server{
+		Addr:         cfg.HTTPServer.Address,
+		Handler:      mux,
+		ReadTimeout:  cfg.HTTPServer.ReadTimeout,
+		WriteTimeout: cfg.HTTPServer.WriteTimeout,
+		IdleTimeout:  cfg.HTTPServer.IdleTimeout,
+	}
+
 	mux.HandleFunc("GET /health", healthHandler)
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err = srv.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
 }
