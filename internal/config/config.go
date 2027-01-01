@@ -88,11 +88,14 @@ func (c *Config) validate() error {
 	if c.Postgres.Host == "" {
 		return errors.New("postgres host is required")
 	}
-	if c.Postgres.Port <= 0 {
+	if c.Postgres.Port == 0 {
 		return errors.New("postgres port is required")
 	}
 	if c.Postgres.MaxConns <= 0 {
-		return errors.New("postgres max connections is required")
+		return fmt.Errorf(
+			"postgres.max_conns must be greater than zero, got %d",
+			c.Postgres.MaxConns,
+		)
 	}
 	if c.Postgres.ConnectTimeout <= 0 {
 		return errors.New("postgres connect timeout is required")
